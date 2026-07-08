@@ -13,7 +13,6 @@ const createTask = async (req, res) => {
       dueDate,
     } = req.body;
 
-    // Check if project exists
     const projectExists = await Project.findById(project);
 
     if (!projectExists) {
@@ -47,6 +46,31 @@ const createTask = async (req, res) => {
   }
 };
 
+// Get My Tasks
+const getMyTasks = async (req, res) => {
+  try {
+    const tasks = await Task.find({
+      assignedTo: req.user._id,
+    })
+      .populate("project", "title")
+      .populate("assignedTo", "name email")
+      .populate("createdBy", "name email");
+
+    res.status(200).json({
+      success: true,
+      count: tasks.length,
+      tasks,
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   createTask,
+  getMyTasks,
 };
