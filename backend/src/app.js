@@ -1,5 +1,5 @@
 const express = require("express");
-
+const projectRoutes = require("./routes/projectRoutes");
 const authRoutes = require("./routes/authRoutes");
 const teamRoutes = require("./routes/teamRoutes");
 
@@ -13,5 +13,6 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/team", teamRoutes);
+app.use("/api/project", projectRoutes);
 
 module.exports = app;
