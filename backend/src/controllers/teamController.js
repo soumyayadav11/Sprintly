@@ -17,6 +17,7 @@ const createTeam = async (req, res) => {
       message: "Team created successfully",
       team,
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -39,6 +40,56 @@ const getMyTeams = async (req, res) => {
       count: teams.length,
       teams,
     });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// Add Member to Team
+const addMember = async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    const team = await Team.findById(req.params.id);
+
+    if (!team) {
+      return res.status(404).json({
+        success: false,
+        message: "Team not found",
+      });
+    }
+
+    // Only team owner can add members
+    if (team.owner.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "Only team owner can add members",
+      });
+    }
+
+    // Check if member already exists
+    if (team.members.includes(userId)) {
+      return res.status(400).json({
+        success: false,
+        message: "User is already a member of this team",
+      });
+    }
+
+    // Add member
+    team.members.push(userId);
+
+    await team.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Member added successfully",
+      team,
+    });
+
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -50,4 +101,5 @@ const getMyTeams = async (req, res) => {
 module.exports = {
   createTeam,
   getMyTeams,
+  addMember,
 };

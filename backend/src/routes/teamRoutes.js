@@ -3,6 +3,7 @@ const express = require("express");
 const {
   createTeam,
   getMyTeams,
+  addMember,
 } = require("../controllers/teamController");
 
 const {
@@ -16,5 +17,8 @@ router.post("/create", isAuthenticated, createTeam);
 
 // Get My Teams
 router.get("/my-teams", isAuthenticated, getMyTeams);
+
+// Add Member
+router.put("/:id/add-member", isAuthenticated, addMember);
 
 module.exports = router;
