@@ -4,7 +4,7 @@ const projectSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, "Project title is required"],
+      required: true,
       trim: true,
     },
 
@@ -13,26 +13,46 @@ const projectSchema = new mongoose.Schema(
       default: "",
     },
 
-    team: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Team",
-      required: true,
-    },
-
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
 
+    teams: [
+  {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Team",
+  },
+],
+
     status: {
       type: String,
-      enum: ["Planning", "Active", "Completed"],
+      enum: [
+        "Planning",
+        "Todo",
+        "In Progress",
+        "Testing",
+        "Completed",
+      ],
       default: "Planning",
+    },
+
+    priority: {
+      type: String,
+      enum: ["Low", "Medium", "High", "Critical"],
+      default: "Medium",
     },
 
     deadline: {
       type: Date,
+    },
+
+    progress: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
     },
   },
   {

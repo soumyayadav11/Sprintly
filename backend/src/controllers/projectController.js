@@ -1,27 +1,27 @@
 const Project = require("../models/Project");
-const Team = require("../models/Team");
 
+// ===========================
 // Create Project
+// ===========================
 const createProject = async (req, res) => {
   try {
-    const { title, description, team, deadline } = req.body;
-
-    // Check if team exists
-    const teamExists = await Team.findById(team);
-
-    if (!teamExists) {
-      return res.status(404).json({
-        success: false,
-        message: "Team not found",
-      });
-    }
+    const {
+      title,
+      description,
+      teams,
+      priority,
+      status,
+      deadline,
+    } = req.body;
 
     const project = await Project.create({
       title,
       description,
-      team,
-      owner: req.user._id,
+      teams,
+      priority,
+      status,
       deadline,
+      owner: req.user._id,
     });
 
     res.status(201).json({
@@ -38,14 +38,23 @@ const createProject = async (req, res) => {
   }
 };
 
-// Get Projects of a Team
-const getTeamProjects = async (req, res) => {
+// ===========================
+// Get My Projects
+// ===========================
+const getMyProjects = async (req, res) => {
   try {
-    const { teamId } = req.params;
+    console.log("========== PROJECT API ==========");
+    console.log("Logged User:", req.user);
+    console.log("User ID:", req.user._id);
 
-    const projects = await Project.find({ team: teamId })
-      .populate("owner", "name email")
-      .populate("team", "name");
+    const projects = await Project.find({
+      owner: req.user._id,
+    })
+      .populate("teams", "name")
+      .populate("owner", "name email");
+
+    console.log("Projects Returned:", projects.length);
+    console.log(projects);
 
     res.status(200).json({
       success: true,
@@ -54,25 +63,30 @@ const getTeamProjects = async (req, res) => {
     });
 
   } catch (error) {
+    console.log(error);
+
     res.status(500).json({
       success: false,
       message: error.message,
     });
   }
 };
+
+// ===========================
 // Update Project
+// ===========================
 const updateProject = async (req, res) => {
   try {
-    const { projectId } = req.params;
+    const {
+      title,
+      description,
+      teams,
+      priority,
+      status,
+      deadline,
+    } = req.body;
 
-    const project = await Project.findByIdAndUpdate(
-      projectId,
-      req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    const project = await Project.findById(req.params.id);
 
     if (!project) {
       return res.status(404).json({
@@ -80,6 +94,15 @@ const updateProject = async (req, res) => {
         message: "Project not found",
       });
     }
+
+    project.title = title;
+    project.description = description;
+    project.teams = teams;
+    project.priority = priority;
+    project.status = status;
+    project.deadline = deadline;
+
+    await project.save();
 
     res.status(200).json({
       success: true,
@@ -94,12 +117,13 @@ const updateProject = async (req, res) => {
     });
   }
 };
+
+// ===========================
 // Delete Project
+// ===========================
 const deleteProject = async (req, res) => {
   try {
-    const { projectId } = req.params;
-
-    const project = await Project.findById(projectId);
+    const project = await Project.findById(req.params.id);
 
     if (!project) {
       return res.status(404).json({
@@ -125,7 +149,7 @@ const deleteProject = async (req, res) => {
 
 module.exports = {
   createProject,
-  getTeamProjects,
+  getMyProjects,
   updateProject,
   deleteProject,
 };

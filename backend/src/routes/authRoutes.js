@@ -4,8 +4,8 @@ const {
   registerUser,
   loginUser,
   getMyProfile,
+  getAllUsers,
 } = require("../controllers/authController");
-
 const {
   isAuthenticated,
   authorizeRoles,
@@ -42,5 +42,6 @@ router.get(
     });
   }
 );
-
+// Get All Users
+router.get("/users", isAuthenticated, getAllUsers);
 module.exports = router;

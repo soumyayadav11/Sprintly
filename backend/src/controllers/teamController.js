@@ -1,6 +1,8 @@
 const Team = require("../models/Team");
 
+// =========================
 // Create Team
+// =========================
 const createTeam = async (req, res) => {
   try {
     const { name, description } = req.body;
@@ -9,7 +11,7 @@ const createTeam = async (req, res) => {
       name,
       description,
       owner: req.user._id,
-      members: [req.user._id], // Creator is automatically a member
+      members: [req.user._id],
     });
 
     res.status(201).json({
@@ -17,7 +19,6 @@ const createTeam = async (req, res) => {
       message: "Team created successfully",
       team,
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -26,7 +27,9 @@ const createTeam = async (req, res) => {
   }
 };
 
+// =========================
 // Get My Teams
+// =========================
 const getMyTeams = async (req, res) => {
   try {
     const teams = await Team.find({
@@ -40,7 +43,6 @@ const getMyTeams = async (req, res) => {
       count: teams.length,
       teams,
     });
-
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -49,7 +51,9 @@ const getMyTeams = async (req, res) => {
   }
 };
 
-// Add Member to Team
+// =========================
+// Add Member
+// =========================
 const addMember = async (req, res) => {
   try {
     const { userId } = req.body;
@@ -63,7 +67,6 @@ const addMember = async (req, res) => {
       });
     }
 
-    // Only team owner can add members
     if (team.owner.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -71,15 +74,13 @@ const addMember = async (req, res) => {
       });
     }
 
-    // Check if member already exists
     if (team.members.includes(userId)) {
       return res.status(400).json({
         success: false,
-        message: "User is already a member of this team",
+        message: "User is already a member",
       });
     }
 
-    // Add member
     team.members.push(userId);
 
     await team.save();
@@ -89,7 +90,130 @@ const addMember = async (req, res) => {
       message: "Member added successfully",
       team,
     });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
+// =========================
+// Remove Member
+// =========================
+const removeMember = async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    const team = await Team.findById(req.params.id);
+
+    if (!team) {
+      return res.status(404).json({
+        success: false,
+        message: "Team not found",
+      });
+    }
+
+    if (team.owner.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "Only team owner can remove members",
+      });
+    }
+
+    if (team.owner.toString() === userId) {
+      return res.status(400).json({
+        success: false,
+        message: "Owner cannot be removed",
+      });
+    }
+
+    team.members = team.members.filter(
+      (member) => member.toString() !== userId
+    );
+
+    await team.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Member removed successfully",
+      team,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// =========================
+// Update Team
+// =========================
+const updateTeam = async (req, res) => {
+  try {
+    const { name, description } = req.body;
+
+    const team = await Team.findById(req.params.id);
+
+    if (!team) {
+      return res.status(404).json({
+        success: false,
+        message: "Team not found",
+      });
+    }
+
+    if (team.owner.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "Only team owner can update the team",
+      });
+    }
+
+    team.name = name || team.name;
+    team.description = description || team.description;
+
+    await team.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Team updated successfully",
+      team,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+// =========================
+// Delete Team
+// =========================
+const deleteTeam = async (req, res) => {
+  try {
+    const team = await Team.findById(req.params.id);
+
+    if (!team) {
+      return res.status(404).json({
+        success: false,
+        message: "Team not found",
+      });
+    }
+
+    if (team.owner.toString() !== req.user._id.toString()) {
+      return res.status(403).json({
+        success: false,
+        message: "Only owner can delete team",
+      });
+    }
+
+    await team.deleteOne();
+
+    res.status(200).json({
+      success: true,
+      message: "Team deleted successfully",
+    });
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -102,4 +226,7 @@ module.exports = {
   createTeam,
   getMyTeams,
   addMember,
+  removeMember,
+  updateTeam,
+  deleteTeam,
 };

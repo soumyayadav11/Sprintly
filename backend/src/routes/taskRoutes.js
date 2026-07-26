@@ -3,10 +3,10 @@ const express = require("express");
 const {
   createTask,
   getMyTasks,
+  getAllTasks,
   updateTask,
   deleteTask,
 } = require("../controllers/taskController");
-
 const { isAuthenticated } = require("../middleware/authMiddleware");
 
 const router = express.Router();
@@ -22,5 +22,6 @@ router.put("/:id", isAuthenticated, updateTask);
 
 // Delete Task
 router.delete("/:id", isAuthenticated, deleteTask);
+router.get("/all", isAuthenticated, getAllTasks);
 
 module.exports = router;

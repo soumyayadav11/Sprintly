@@ -2,11 +2,10 @@ const express = require("express");
 
 const {
   createProject,
-  getTeamProjects,
+  getMyProjects,
   updateProject,
   deleteProject,
 } = require("../controllers/projectController");
-
 const { isAuthenticated } = require("../middleware/authMiddleware");
 
 const router = express.Router();
@@ -14,13 +13,9 @@ const router = express.Router();
 // Create Project
 router.post("/create", isAuthenticated, createProject);
 
-// Get Team Projects
-router.get("/team/:teamId", isAuthenticated, getTeamProjects);
+router.get("/my-projects", isAuthenticated, getMyProjects);
 
-// Update Project
-router.put("/update/:projectId", isAuthenticated, updateProject);
+router.put("/:id", isAuthenticated, updateProject);
 
-// Delete Project
-router.delete("/delete/:projectId", isAuthenticated, deleteProject);
-
+router.delete("/:id", isAuthenticated, deleteProject);
 module.exports = router;
